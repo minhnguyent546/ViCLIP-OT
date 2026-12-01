@@ -211,6 +211,7 @@ def _add_training_opts(parser: argparse.ArgumentParser) -> None:
             "arithmetic_mean",
             "cross_modality",
             "cross_modality3",
+            "cross_only",
         ],
         default="cross_modality",
     )
