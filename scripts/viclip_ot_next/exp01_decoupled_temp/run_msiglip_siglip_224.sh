@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+
+EXP_GROUP="${EXP_GROUP:-exp01_decoupled_temp}"
+SEED="${SEED:-42}"
+TRAIN_BATCH_SIZE="${TRAIN_BATCH_SIZE:-8}"
+GRAD_ACCUM="${GRAD_ACCUM:-16}"
+EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-32}"
+NUM_WORKERS="${NUM_WORKERS:-8}"
+EVAL_CROSSMODAL3600="${EVAL_CROSSMODAL3600:-1}"
+UPLOAD_ARTIFACTS="${UPLOAD_ARTIFACTS:-1}"
+HF_REPO_ID="${HF_REPO_ID:-minhnguyent546/ViCLIP-OT-next-artifacts}"
+
+MODEL_CONFIG="./config/model.siglip_base_patch16_224_multilingual.yaml"
+WANDB_NAME="${EXP_GROUP}-msiglip_siglip_224-s${SEED}"
+CHECKPOINTS_DIR="./checkpoints/viclip_ot_next/${EXP_GROUP}"
+
+uv run --no-sync python -m viclip_ot.train \
+  --optimizer adamw \
+  --adam_eps 1e-10 \
+  --seed "${SEED}" \
+  --model_config "${MODEL_CONFIG}" \
+  --dataset_dir ./data/UIT-OpenViIC \
+  --train_batch_size "${TRAIN_BATCH_SIZE}" \
+  --gradient_accum_steps "${GRAD_ACCUM}" \
+  --eval_batch_size "${EVAL_BATCH_SIZE}" \
+  --train_crop_size 224 \
+  --eval_resize_size 256 \
+  --eval_crop_size 224 \
+  --checkpoints_dir "${CHECKPOINTS_DIR}" \
+  --num_epochs 15 \
+  --num_workers "${NUM_WORKERS}" \
+  --log_file_interval 3 \
+  --mixed_precision bf16 \
+  --lr 5e-5 \
+  --backbone_lr 1e-5 \
+  --weight_decay 1e-4 \
+  --scheduler one_cycle_lr \
+  --min_lr 1e-6 \
+  --lr_warmup_epochs 2 \
+  --lr_warmup_method linear \
+  --best_checkpoint_metrics t2i_R__1 \
+  --save_best_k 1 \
+  --save_best_k_only \
+  --max_grad_norm 1.0 \
+  --wandb_logging \
+  --wandb_project viclip_ot_next \
+  --wandb_name "${WANDB_NAME}" \
+  --criterion sig_lip_loss \
+  --eval_criterion sig_lip_loss
+
+if [[ "${EVAL_CROSSMODAL3600}" == "1" ]]; then
+  RUN_DIR=$(ls -dt "${CHECKPOINTS_DIR}"/*-"${WANDB_NAME}" | head -n 1)
+  BEST_CKPT=$(ls -t "${RUN_DIR}"/*.pth | head -n 1)
+  MODEL_CONFIG="${MODEL_CONFIG}" \
+  CHECKPOINT="${BEST_CKPT}" \
+  EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE}" \
+  OUT_LOG="${RUN_DIR}/crossmodal3600_vi_test.log" \
+  bash scripts/viclip_ot_next/eval_zeroshot_crossmodal3600.sh
+fi
+
+if [[ "${UPLOAD_ARTIFACTS}" == "1" ]]; then
+  uv run --no-sync python scripts/viclip_ot_next/upload_artifact.py \
+    --repo_id "${HF_REPO_ID}" \
+    --exp_group "${EXP_GROUP}" \
+    --run_name "${WANDB_NAME}"
+fi

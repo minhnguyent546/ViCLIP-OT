@@ -13,6 +13,7 @@ TRAIN_BATCH_SIZE="${TRAIN_BATCH_SIZE:-8}"
 GRAD_ACCUM="${GRAD_ACCUM:-16}"
 EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE:-16}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
+EVAL_CROSSMODAL3600="${EVAL_CROSSMODAL3600:-1}"
 UPLOAD_ARTIFACTS="${UPLOAD_ARTIFACTS:-1}"
 HF_REPO_ID="${HF_REPO_ID:-minhnguyent546/ViCLIP-OT-next-artifacts}"
 
@@ -61,6 +62,16 @@ uv run --no-sync python -m viclip_ot.train \
   --sim_combine_method "${SIM_COMBINE}" \
   --sim_matrix_temperature "${SIM_TEMP}" \
   --hybrid_sig_lip_tp_loss_sig_lip_loss_lambda "${LAMBDA}"
+
+if [[ "${EVAL_CROSSMODAL3600}" == "1" ]]; then
+  RUN_DIR=$(ls -dt "${CHECKPOINTS_DIR}"/*-"${WANDB_NAME}" | head -n 1)
+  BEST_CKPT=$(ls -t "${RUN_DIR}"/*.pth | head -n 1)
+  MODEL_CONFIG="${MODEL_CONFIG}" \
+  CHECKPOINT="${BEST_CKPT}" \
+  EVAL_BATCH_SIZE="${EVAL_BATCH_SIZE}" \
+  OUT_LOG="${RUN_DIR}/crossmodal3600_vi_test.log" \
+  bash scripts/viclip_ot_next/eval_zeroshot_crossmodal3600.sh
+fi
 
 if [[ "${UPLOAD_ARTIFACTS}" == "1" ]]; then
   uv run --no-sync python scripts/viclip_ot_next/upload_artifact.py \
