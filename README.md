@@ -547,11 +547,11 @@ The following image shows UMAP visualization of image and text embeddings on the
    curl -LsSf https://astral.sh/uv/install.sh | sh
 
    # Install dependencies.
-   UV_TORCH_BACKEND=cu128 uv sync
+   uv sync
 
    # Optional: install vLLM (needed by the Qwen3-VL-Embedding script's
    # default vLLM backend). Skip this if you don't precompute embeddings.
-   UV_TORCH_BACKEND=cu128 uv sync --group vllm
+   uv sync --group vllm
 
    # Activate virtual environment
    source .venv/bin/activate
