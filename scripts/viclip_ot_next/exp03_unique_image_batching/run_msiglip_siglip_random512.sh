@@ -56,7 +56,7 @@ uv run --no-sync python -m viclip_ot.train \
   --eval_criterion sig_lip_loss
 
 if [[ "${EVAL_CROSSMODAL3600}" == "1" ]]; then
-  RUN_DIR=$(ls -dt "${CHECKPOINTS_DIR}"/*-"${WANDB_NAME}" | head -n 1)
+  RUN_DIR=$(ls -d "${CHECKPOINTS_DIR}"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-"${WANDB_NAME}" | sort | tail -n 1)
   BEST_CKPT=$(ls -t "${RUN_DIR}"/*.pth | head -n 1)
   MODEL_CONFIG="${MODEL_CONFIG}" \
   CHECKPOINT="${BEST_CKPT}" \
