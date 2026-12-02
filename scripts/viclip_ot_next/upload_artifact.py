@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 
 from huggingface_hub import HfApi
 
@@ -16,15 +17,19 @@ def upload_artifact(args: argparse.Namespace) -> None:
         if not os.path.isdir(group_dir):
             raise NotADirectoryError(f"Experiment group directory not found: {group_dir}")
 
-        # Run directory names start with a timestamp, so the last sorted match is the latest.
+        # Matches `viclip_ot/train.py` run directory names: "%Y-%m-%d_%H-%M-%S-<wandb_name>".
+        # The zero-padded timestamp makes the last sorted match the latest run.
+        run_dir_name_pattern = re.compile(
+            r"\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-" + re.escape(args.run_name)
+        )
         candidates = sorted(
             entry.path
             for entry in os.scandir(group_dir)
-            if entry.is_dir() and entry.name.endswith(f"-{args.run_name}")
+            if entry.is_dir() and run_dir_name_pattern.fullmatch(entry.name) is not None
         )
         if len(candidates) == 0:
             raise FileNotFoundError(
-                f"No run directory ending with '-{args.run_name}' found under {group_dir}"
+                f"No run directory named '<timestamp>-{args.run_name}' found under {group_dir}"
             )
         run_dir = candidates[-1]
 
@@ -58,22 +63,23 @@ def add_opts(parser: argparse.ArgumentParser) -> None:
         help="Experiment group; the run is uploaded under runs/<exp_group>/ in the repo",
     )
     parser.add_argument(
-        "--run_name",
-        type=str,
-        required=True,
-        help="W&B run name used to find the latest *-<run_name> run directory",
-    )
-    parser.add_argument(
         "--checkpoints_root",
         type=str,
-        help="Root directory containing <exp_group>/ run directories",
+        help="Root directory containing <exp_group>/ run directories (used with --run_name)",
         default="./checkpoints/viclip_ot_next",
     )
-    parser.add_argument(
+    run_source_group = parser.add_mutually_exclusive_group(required=True)
+    run_source_group.add_argument(
+        "--run_name",
+        type=str,
+        help="W&B run name; uploads the latest "
+        "<checkpoints_root>/<exp_group>/<timestamp>-<run_name> directory",
+        default=None,
+    )
+    run_source_group.add_argument(
         "--run_dir",
         type=str,
-        help="Run directory to upload (unset = latest "
-        "<checkpoints_root>/<exp_group>/*-<run_name> directory)",
+        help="Run directory to upload",
         default=None,
     )
     parser.add_argument(
