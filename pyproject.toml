@@ -63,8 +63,7 @@ flash-attn = [
 ]
 jina-training = [
     "flash-attn; sys_platform == 'linux' and python_version == '3.12'",
-    "xformers==0.0.33.post2; platform_machine != 'aarch64'",
-    "xformers; sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "xformers==0.0.33.post2",
 ]
 
 [tool.uv]
@@ -82,15 +81,16 @@ torch = [
 torchvision = [
   { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
 ]
-# aarch64 wheels below are compiled for NVIDIA Hopper (sm_90) only (GH200/H100, CUDA 12.8, PyTorch 2.9.1).
+# aarch64 wheels below are built on Ubuntu 22.04 (glibc <= 2.34, CUDA 12.8, PyTorch 2.9.1) with multi-arch support:
+# flash-attn: sm_80/90/100/120; xformers: sm_80/86/89/90a/100/120+PTX.
 flash-attn = [
     { group = "flash-attn", url = "https://huggingface.co/datasets/minhnguyent546/flash-attn-v2.8.3-glibc-2.31/resolve/68b35e77a6899b3670d5d7c29b6f42b6b6edbd95/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
-    { group = "flash-attn", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+    { group = "flash-attn", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
     { group = "jina-training", url = "https://huggingface.co/datasets/minhnguyent546/flash-attn-v2.8.3-glibc-2.31/resolve/68b35e77a6899b3670d5d7c29b6f42b6b6edbd95/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" },
-    { group = "jina-training", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+    { group = "jina-training", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
 ]
 xformers = [
-    { group = "jina-training", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/xformers/aarch64-sm90-cu128-torch2.9.1-cp312/xformers-0.0.34+41531ce.d20261201-cp39-abi3-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
+    { group = "jina-training", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/xformers/aarch64-cu128-torch2.9.1-cp312-glibc2.35/xformers-0.0.33.post2-cp39-abi3-linux_aarch64.whl", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" },
 ]
 
 [tool.ruff]

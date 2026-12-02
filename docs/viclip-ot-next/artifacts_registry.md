@@ -21,6 +21,6 @@ Every archived directory contains the best `val/t2i_R@1` checkpoint (`.pth`), tr
 
 | Package | Arch / ABI | Status | Wheelhouse path (`datasets/minhnguyent546/wheelhouse`) |
 |---|---|---|---|
-| `flash-attn==2.8.3` | `sm_90`, `cu128`, `torch 2.9.1`, `cp312`, `glibc 2.41` | GPU-verified on GH200; pinned in `pyproject.toml` (`3b0493a3`) | `flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl` |
-| `xformers` (`v0.0.33.post2` -> `0.0.34+41531ce`) | `sm_90`, `cu128`, `torch 2.9.1`, `cp39-abi3`, `glibc 2.41` | GPU-verified on GH200; pinned in `pyproject.toml` (`3b0493a3`) | `xformers/aarch64-sm90-cu128-torch2.9.1-cp312/xformers-0.0.34+41531ce.d20261201-cp39-abi3-linux_aarch64.whl` |
-| `flash-attn==2.8.3` + `xformers==0.0.33.post2` | Multi-arch (`80;90;100;120` / `8.0;8.6;8.9;9.0;10.0;12.0+PTX`), `cu128`, `torch 2.9.1`, `glibc 2.35` (Ubuntu 22.04 Docker) | Building on `grenoble:sasquatch-1` (requires GPU verification before updating `pyproject.toml`) | Planned: `aarch64-cu128-torch2.9.1-cp312-glibc2.35/` |
+| `flash-attn==2.8.3` | `sm_80;90;100;120`, `cu128`, `torch 2.9.1`, `cp312`, max `GLIBC_2.32` (Ubuntu 22.04) | GPU-verified on GH200; pinned in `pyproject.toml` (`86158007`) | `flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl` |
+| `xformers==0.0.33.post2` | `sm_80;86;89;90a;100;120+PTX`, `cu128`, `torch 2.9.1`, `cp39-abi3`, max `GLIBC_2.34` (Ubuntu 22.04) | GPU-verified on GH200; pinned in `pyproject.toml` (`86158007`) | `xformers/aarch64-cu128-torch2.9.1-cp312-glibc2.35/xformers-0.0.33.post2-cp39-abi3-linux_aarch64.whl` |
+| `flash-attn==2.8.3` + `xformers` (`0.0.34+41531ce`) | Legacy `sm_90`-only, `cu128`, `torch 2.9.1`, `glibc 2.41` | Archived (`3b0493a3`, superseded by multi-arch `glibc 2.35` wheels above) | `*-sm90-cu128-torch2.9.1-cp312/` |

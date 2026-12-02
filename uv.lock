@@ -1263,7 +1263,7 @@ requires-dist = [
 [[package]]
 name = "flash-attn"
 version = "2.8.3"
-source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" }
+source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" }
 resolution-markers = [
     "python_full_version < '3.13' and platform_machine == 'aarch64' and platform_python_implementation != 'CPython' and sys_platform == 'linux'",
     "python_full_version < '3.13' and platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux'",
@@ -1273,7 +1273,7 @@ dependencies = [
     { name = "torch", version = "2.9.1+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" } },
 ]
 wheels = [
-    { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl", hash = "sha256:d7a1bba9f0b2166336173d5bad6ef0ea19d58a35d3e9eac4b096b2d7f06ba2b7" },
+    { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl", hash = "sha256:3e2bc9fa9ba5e6281af18d8aef4b25b30f2a4407ebc3e82cf05177e311a4e234" },
 ]
 
 [package.metadata]
@@ -5959,14 +5959,14 @@ dev = [
 flash-attn = [
     { name = "flash-attn", version = "2.8.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux'" },
     { name = "flash-attn", version = "2.8.3", source = { url = "https://huggingface.co/datasets/minhnguyent546/flash-attn-v2.8.3-glibc-2.31/resolve/68b35e77a6899b3670d5d7c29b6f42b6b6edbd95/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" }, marker = "python_full_version < '3.13' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "flash-attn", version = "2.8.3", source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" }, marker = "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux'" },
+    { name = "flash-attn", version = "2.8.3", source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" }, marker = "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux'" },
 ]
 jina-training = [
     { name = "flash-attn", version = "2.8.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13' and platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux'" },
     { name = "flash-attn", version = "2.8.3", source = { url = "https://huggingface.co/datasets/minhnguyent546/flash-attn-v2.8.3-glibc-2.31/resolve/68b35e77a6899b3670d5d7c29b6f42b6b6edbd95/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" }, marker = "python_full_version < '3.13' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "flash-attn", version = "2.8.3", source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" }, marker = "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux'" },
-    { name = "xformers", version = "0.0.33.post2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'aarch64'" },
-    { name = "xformers", version = "0.0.34+41531ce.d20261201", source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/xformers/aarch64-sm90-cu128-torch2.9.1-cp312/xformers-0.0.34+41531ce.d20261201-cp39-abi3-linux_aarch64.whl" }, marker = "platform_machine == 'aarch64' and sys_platform == 'linux'" },
+    { name = "flash-attn", version = "2.8.3", source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" }, marker = "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux'" },
+    { name = "xformers", version = "0.0.33.post2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'aarch64' or sys_platform != 'linux'" },
+    { name = "xformers", version = "0.0.33.post2", source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/xformers/aarch64-cu128-torch2.9.1-cp312-glibc2.35/xformers-0.0.33.post2-cp39-abi3-linux_aarch64.whl" }, marker = "platform_machine == 'aarch64' and sys_platform == 'linux'" },
 ]
 vllm = [
     { name = "vllm" },
@@ -6018,16 +6018,16 @@ dev = [
     { name = "tabulate", specifier = ">=0.9.0" },
 ]
 flash-attn = [
-    { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" },
+    { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" },
     { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux'" },
     { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine == 'x86_64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/flash-attn-v2.8.3-glibc-2.31/resolve/68b35e77a6899b3670d5d7c29b6f42b6b6edbd95/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" },
 ]
 jina-training = [
-    { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/flash-attn/aarch64-sm90-cu128-torch2.9.1-cp312/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" },
+    { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/flash-attn/aarch64-cu128-torch2.9.1-cp312-glibc2.35/flash_attn-2.8.3-cp312-cp312-linux_aarch64.whl" },
     { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux'" },
     { name = "flash-attn", marker = "python_full_version == '3.12.*' and platform_machine == 'x86_64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/flash-attn-v2.8.3-glibc-2.31/resolve/68b35e77a6899b3670d5d7c29b6f42b6b6edbd95/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" },
-    { name = "xformers", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/xformers/aarch64-sm90-cu128-torch2.9.1-cp312/xformers-0.0.34+41531ce.d20261201-cp39-abi3-linux_aarch64.whl" },
-    { name = "xformers", marker = "platform_machine != 'aarch64'", specifier = "==0.0.33.post2" },
+    { name = "xformers", marker = "platform_machine != 'aarch64' or sys_platform != 'linux'", specifier = "==0.0.33.post2" },
+    { name = "xformers", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/xformers/aarch64-cu128-torch2.9.1-cp312-glibc2.35/xformers-0.0.33.post2-cp39-abi3-linux_aarch64.whl" },
 ]
 vllm = [{ name = "vllm", specifier = "==0.16.0" }]
 
@@ -6390,8 +6390,8 @@ wheels = [
 
 [[package]]
 name = "xformers"
-version = "0.0.34+41531ce.d20261201"
-source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/xformers/aarch64-sm90-cu128-torch2.9.1-cp312/xformers-0.0.34+41531ce.d20261201-cp39-abi3-linux_aarch64.whl" }
+version = "0.0.33.post2"
+source = { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/xformers/aarch64-cu128-torch2.9.1-cp312-glibc2.35/xformers-0.0.33.post2-cp39-abi3-linux_aarch64.whl" }
 resolution-markers = [
     "(python_full_version == '3.14.*' and platform_machine == 'aarch64' and platform_python_implementation != 'CPython' and sys_platform == 'linux') or (python_full_version >= '3.15' and platform_machine == 'aarch64' and sys_platform == 'linux')",
     "python_full_version == '3.14.*' and platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux'",
@@ -6405,7 +6405,7 @@ dependencies = [
     { name = "torch", version = "2.9.1+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" } },
 ]
 wheels = [
-    { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/3b0493a3252d2556b00db67f242610085137de7e/xformers/aarch64-sm90-cu128-torch2.9.1-cp312/xformers-0.0.34+41531ce.d20261201-cp39-abi3-linux_aarch64.whl", hash = "sha256:599307b9d2237ca93756241204ac7189ddb21f24d417f3f86397833277c0c09f" },
+    { url = "https://huggingface.co/datasets/minhnguyent546/wheelhouse/resolve/86158007352174de00751d6e22c02aa44482eece/xformers/aarch64-cu128-torch2.9.1-cp312-glibc2.35/xformers-0.0.33.post2-cp39-abi3-linux_aarch64.whl", hash = "sha256:d58629960aef320fc9243020e8073a2f3eac8f6b164a2b1ef9b2cc453818a2ea" },
 ]
 
 [package.metadata]
