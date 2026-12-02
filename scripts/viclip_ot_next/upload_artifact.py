@@ -1,67 +1,98 @@
-"""Upload a structured ViCLIP-OT-next run directory to Hugging Face Hub."""
-
-from __future__ import annotations
+"""Upload a ViCLIP-OT-next run directory to Hugging Face Hub."""
 
 import argparse
-from pathlib import Path
+import os
 
 from huggingface_hub import HfApi
 
-DEFAULT_REPO_ID = "minhnguyent546/ViCLIP-OT-next-artifacts"
 
-
-def find_latest_run_dir(group_dir: Path, run_name: str) -> Path:
-    candidates = sorted(
-        path
-        for path in group_dir.iterdir()
-        if path.is_dir() and path.name.endswith(f"-{run_name}")
-    )
-    if len(candidates) == 0:
-        raise FileNotFoundError(
-            f"No checkpoint directory ending with '-{run_name}' found under {group_dir}"
-        )
-    return candidates[-1]
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Upload ViCLIP-OT-next run artifacts to HF Hub.")
-    parser.add_argument("--repo_id", type=str, default=DEFAULT_REPO_ID)
-    parser.add_argument("--exp_group", type=str, required=True)
-    parser.add_argument("--run_name", type=str, required=True)
-    parser.add_argument(
-        "--checkpoints_root", type=Path, default=Path("./checkpoints/viclip_ot_next")
-    )
-    parser.add_argument("--run_dir", type=Path, default=None)
-    parser.add_argument("--commit_message", type=str, default=None)
-    return parser.parse_args()
-
-
-def main() -> None:
-    args = parse_args()
+def upload_artifact(args: argparse.Namespace) -> None:
     if args.run_dir is not None:
-        source_dir = args.run_dir
+        run_dir = os.path.normpath(args.run_dir)
+        if not os.path.isdir(run_dir):
+            raise NotADirectoryError(f"Run directory not found: {run_dir}")
     else:
-        group_dir = args.checkpoints_root / args.exp_group
-        source_dir = find_latest_run_dir(group_dir=group_dir, run_name=args.run_name)
+        group_dir = os.path.join(args.checkpoints_root, args.exp_group)
+        if not os.path.isdir(group_dir):
+            raise NotADirectoryError(f"Experiment group directory not found: {group_dir}")
 
-    path_in_repo = f"runs/{args.exp_group}/{source_dir.name}"
-    commit_message = (
-        args.commit_message
-        if args.commit_message is not None
-        else f"upload({args.exp_group}): {source_dir.name}"
-    )
+        # Run directory names start with a timestamp, so the last sorted match is the latest.
+        candidates = sorted(
+            entry.path
+            for entry in os.scandir(group_dir)
+            if entry.is_dir() and entry.name.endswith(f"-{args.run_name}")
+        )
+        if len(candidates) == 0:
+            raise FileNotFoundError(
+                f"No run directory ending with '-{args.run_name}' found under {group_dir}"
+            )
+        run_dir = candidates[-1]
 
-    api = HfApi()
-    api.upload_folder(
-        folder_path=str(source_dir),
+    run_dir_name = os.path.basename(run_dir)
+    path_in_repo = f"runs/{args.exp_group}/{run_dir_name}"
+    commit_message = args.commit_message
+    if commit_message is None:
+        commit_message = f"upload({args.exp_group}): {run_dir_name}"
+
+    HfApi().upload_folder(
+        folder_path=run_dir,
         path_in_repo=path_in_repo,
         repo_id=args.repo_id,
         repo_type="model",
         commit_message=commit_message,
     )
-    print(
-        f"Uploaded {source_dir} -> https://huggingface.co/{args.repo_id}/tree/main/{path_in_repo}"
+    print(f"Uploaded {run_dir} -> https://huggingface.co/{args.repo_id}/tree/main/{path_in_repo}")
+
+
+def add_opts(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--repo_id",
+        type=str,
+        help="Hugging Face Hub repository to upload to",
+        default="minhnguyent546/ViCLIP-OT-next-artifacts",
     )
+    parser.add_argument(
+        "--exp_group",
+        type=str,
+        required=True,
+        help="Experiment group; the run is uploaded under runs/<exp_group>/ in the repo",
+    )
+    parser.add_argument(
+        "--run_name",
+        type=str,
+        required=True,
+        help="W&B run name used to find the latest *-<run_name> run directory",
+    )
+    parser.add_argument(
+        "--checkpoints_root",
+        type=str,
+        help="Root directory containing <exp_group>/ run directories",
+        default="./checkpoints/viclip_ot_next",
+    )
+    parser.add_argument(
+        "--run_dir",
+        type=str,
+        help="Run directory to upload (unset = latest "
+        "<checkpoints_root>/<exp_group>/*-<run_name> directory)",
+        default=None,
+    )
+    parser.add_argument(
+        "--commit_message",
+        type=str,
+        help="Hub commit message (unset = 'upload(<exp_group>): <run directory name>')",
+        default=None,
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Upload a ViCLIP-OT-next run directory to Hugging Face Hub.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    add_opts(parser)
+    args = parser.parse_args()
+
+    upload_artifact(args)
 
 
 if __name__ == "__main__":
