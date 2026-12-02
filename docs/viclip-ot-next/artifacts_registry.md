@@ -9,6 +9,7 @@ Every archived directory contains the best `val/t2i_R@1` checkpoint (`.pth`), tr
 | Exp | Model | Teacher / Graph / `tG` / `lam` / Seed | W&B ID | Best Ep | HF path (`minhnguyent546/ViCLIP-OT-next-artifacts`) |
 |---|---|---|---|---:|---|
 | Exp 01 | `mSigLIP` | SigLIP-only / `s42` | `u7yg9zr2` | 7 | `runs/exp01_decoupled_temp/2026-12-01_17-28-24-exp01_decoupled_temp-msiglip_siglip_224-s42` |
+| Exp 01 | `mSigLIP` | SigLIP-only / `s43` | `6q14tc5b` | 7 | `runs/exp01_decoupled_temp/2026-12-02_08-00-44-exp01_decoupled_temp-msiglip_siglip_224-s43` |
 | Exp 01 | `mSigLIP` | `8B` / `cross_modality` / `0.10` / `0.1` / `s42` | `4isvoqwj` | 15 | `runs/exp01_decoupled_temp/2026-12-01_13-03-14-exp01_decoupled_temp-msiglip_visiglip_ot_224-8b-cross_modality-tG_0.1-lam_0.1-s42` |
 | Exp 01 | `mSigLIP` | `8B` / `cross_modality` / `0.10` / `0.1` / `s43` | `0quqyosp` | 7 | `runs/exp01_decoupled_temp/2026-12-01_17-41-40-exp01_decoupled_temp-msiglip_visiglip_ot_224-8b-cross_modality-tG_0.1-lam_0.1-s43` |
 | Exp 01 | `jina-clip-v2` | `8B` / `cross_modality` / `0.10` / `0.5` / `s42` | `vhitezqe` | 15 | `runs/exp01_decoupled_temp/2026-12-01_13-53-27-exp01_decoupled_temp-jina_clip_v2_lora_visiglip_ot_224-8b-cross_modality-tG_0.1-lam_0.5-s42` |
@@ -16,6 +17,9 @@ Every archived directory contains the best `val/t2i_R@1` checkpoint (`.pth`), tr
 | Exp 02 | `mSigLIP` | `8B` / `cross_only` / `0.05` / `0.1` / `s42` | `a4sq8cwz` | 13 | `runs/exp02_cross_only/2026-12-01_17-56-01-exp02_cross_only-msiglip_visiglip_ot_224-8b-cross_only-tG_0.05-lam_0.1-s42` |
 | Exp 02 | `mSigLIP` | `2B` / `cross_only` / `0.05` / `0.1` / `s42` | `indx0d43` | 13 | `runs/exp02_cross_only/2026-12-01_18-10-10-exp02_cross_only-msiglip_visiglip_ot_224-2b-cross_only-tG_0.05-lam_0.1-s42` |
 | Exp 02 | `mSigLIP` | `2B` / `cross_modality` / `0.10` / `0.1` / `s42` | `f9nj9heq` | 15 | `runs/exp02_cross_only/2026-12-01_18-24-25-exp02_cross_only-msiglip_visiglip_ot_224-2b-cross_modality-tG_0.1-lam_0.1-s42` |
+| Exp 03 | `DINOv3 + Vi-SBERT` | `8B` / `cross_only` / `0.05` / `0.1` / `random@512` / `s42` | `qptqupmm` | 100 | `runs/exp03_unique_image_batching/2026-12-02_03-55-02-exp03_unique_image_batching-dinov3_sbert_visiglip_ot-8b-cross_only-tG_0.05-lam_0.1-random_n512-ep120-s42` |
+| Exp 03 | `DINOv3 + Vi-SBERT` | `2B` / `cross_only` / `0.05` / `0.1` / `random@512` / `s42` | `riq0xai5` | 97 | `runs/exp03_unique_image_batching/2026-12-02_05-17-10-exp03_unique_image_batching-dinov3_sbert_visiglip_ot-2b-cross_only-tG_0.05-lam_0.1-random_n512-ep120-s42` |
+| Exp 03 | `DINOv3 + Vi-SBERT` | SigLIP-only / `random@512` / `s42` | `nv2g0kyu` | 72 | `runs/exp03_unique_image_batching/2026-12-02_06-39-10-exp03_unique_image_batching-dinov3_sbert_siglip-random_n512-ep120-s42` |
 
 ## Prebuilt `aarch64` wheels
 
