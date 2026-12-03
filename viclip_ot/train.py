@@ -108,48 +108,66 @@ def train_model(args: argparse.Namespace) -> None:
         "hybrid_clip_direct_graph_kl_loss",
         "hybrid_sig_lip_direct_graph_kl_loss",
     ):
-        if (
-            args.precomputed_caption_embeddings_path is None
-            or not os.path.isfile(args.precomputed_caption_embeddings_path)
-            or not args.precomputed_caption_embeddings_path.endswith(".pt")
-        ):
-            raise ValueError(
-                "Please provide a valid path to precomputed caption embeddings (.pt file) "
-                "when using similarity graph regularized OT."
+        if sim_combine_method == "smoothed_identity":
+            if args.sim_matrix_temperature is None or args.sim_matrix_temperature <= 0:
+                raise ValueError(
+                    "sim_combine_method='smoothed_identity' requires a positive "
+                    "--sim_matrix_temperature."
+                )
+            if not 0.0 < args.smoothed_identity_diag_mass < 1.0:
+                raise ValueError(
+                    "--smoothed_identity_diag_mass must be in (0, 1), got "
+                    f"{args.smoothed_identity_diag_mass}."
+                )
+            logger.info(
+                f"Using smoothed_identity similarity prior with diag_mass={args.smoothed_identity_diag_mass} "
+                f"and sim_matrix_temperature={args.sim_matrix_temperature}."
             )
-        logger.info(
-            f"Using similarity graph regularized OT with precomputed caption embeddings from {args.precomputed_caption_embeddings_path}.",
-        )
-        caption_embeddings = torch.load(
-            args.precomputed_caption_embeddings_path, map_location="cpu"
-        )  # already normalized
-
-        if (
-            args.precomputed_image_embeddings_path is None
-            or not os.path.isfile(args.precomputed_image_embeddings_path)
-            or not args.precomputed_image_embeddings_path.endswith(".pt")
-        ):
-            raise ValueError(
-                "Please provide a valid path to precomputed image embeddings (.pt file) "
-                "when using similarity graph regularized OT."
+        else:
+            if (
+                args.precomputed_caption_embeddings_path is None
+                or not os.path.isfile(args.precomputed_caption_embeddings_path)
+                or not args.precomputed_caption_embeddings_path.endswith(".pt")
+            ):
+                raise ValueError(
+                    "Please provide a valid path to precomputed caption embeddings (.pt file) "
+                    "when using similarity graph regularized OT."
+                )
+            logger.info(
+                f"Using similarity graph regularized OT with precomputed caption embeddings from {args.precomputed_caption_embeddings_path}.",
             )
-        logger.info(
-            f"Using similarity graph regularized OT with precomputed image embeddings from {args.precomputed_image_embeddings_path}.",
-        )
-        image_embeddings = torch.load(
-            args.precomputed_image_embeddings_path, map_location="cpu"
-        )  # already normalized
+            caption_embeddings = torch.load(
+                args.precomputed_caption_embeddings_path, map_location="cpu"
+            )  # already normalized
 
-        logger.info(
-            f"Loaded caption embeddings with shape {caption_embeddings.shape} "
-            f"and image embeddings with shape {image_embeddings.shape}."
-        )
+            if (
+                args.precomputed_image_embeddings_path is None
+                or not os.path.isfile(args.precomputed_image_embeddings_path)
+                or not args.precomputed_image_embeddings_path.endswith(".pt")
+            ):
+                raise ValueError(
+                    "Please provide a valid path to precomputed image embeddings (.pt file) "
+                    "when using similarity graph regularized OT."
+                )
+            logger.info(
+                f"Using similarity graph regularized OT with precomputed image embeddings from {args.precomputed_image_embeddings_path}.",
+            )
+            image_embeddings = torch.load(
+                args.precomputed_image_embeddings_path, map_location="cpu"
+            )  # already normalized
 
-        logger.info(
-            f"Using precomputed similarity graph with alpha (image embeddings weight) = {args.sim_graph_alpha}."
-        )
+            logger.info(
+                f"Loaded caption embeddings with shape {caption_embeddings.shape} "
+                f"and image embeddings with shape {image_embeddings.shape}."
+            )
 
-        logger.info(f"#### Combining similarity matrices using method: {args.sim_combine_method}")
+            logger.info(
+                f"Using precomputed similarity graph with alpha (image embeddings weight) = {args.sim_graph_alpha}."
+            )
+
+            logger.info(
+                f"#### Combining similarity matrices using method: {args.sim_combine_method}"
+            )
 
     def _combine_sim_matrices(
         sim_matrix_text: torch.Tensor,
@@ -226,6 +244,7 @@ def train_model(args: argparse.Namespace) -> None:
     elif args.criterion == "direct_graph_kl_loss":
         criterion = losses.DirectGraphKLLoss(
             direction=args.direct_graph_kl_loss_direction,
+            sim_matrix_temperature=args.sim_matrix_temperature,
         )
     elif args.criterion == "hybrid_clip_tp_loss":
         criterion = losses.HybridClipTPLoss(
@@ -245,11 +264,13 @@ def train_model(args: argparse.Namespace) -> None:
         criterion = losses.HybridClipDirectGraphKLLoss(
             clip_loss_lambda=args.hybrid_clip_direct_graph_kl_loss_clip_loss_lambda,
             direct_graph_kl_loss_direction=args.direct_graph_kl_loss_direction,
+            sim_matrix_temperature=args.sim_matrix_temperature,
         )
     elif args.criterion == "hybrid_sig_lip_direct_graph_kl_loss":
         criterion = losses.HybridSigLipDirectGraphKLLoss(
             sig_lip_loss_lambda=args.hybrid_sig_lip_direct_graph_kl_loss_sig_lip_loss_lambda,
             direct_graph_kl_loss_direction=args.direct_graph_kl_loss_direction,
+            sim_matrix_temperature=args.sim_matrix_temperature,
         )
     else:
         raise ValueError(f"Unsupported criterion: {args.criterion}")
@@ -782,42 +803,51 @@ def train_model(args: argparse.Namespace) -> None:
                 text_inputs = batches[0]["text_inputs"].to(device=device, non_blocking=True)
                 image_ids = batches[0]["image_ids"]
 
-                if (
-                    isinstance(
-                        criterion,
-                        (
-                            losses.BatchLevelEntropicOTLoss,
-                            losses.DirectGraphKLLoss,
-                            losses.HybridClipTPLoss,
-                            losses.HybridSigLipTPLoss,
-                            losses.HybridClipDirectGraphKLLoss,
-                            losses.HybridSigLipDirectGraphKLLoss,
-                        ),
-                    )
-                    and caption_embeddings is not None
-                    and image_embeddings is not None
+                if isinstance(
+                    criterion,
+                    (
+                        losses.BatchLevelEntropicOTLoss,
+                        losses.DirectGraphKLLoss,
+                        losses.HybridClipTPLoss,
+                        losses.HybridSigLipTPLoss,
+                        losses.HybridClipDirectGraphKLLoss,
+                        losses.HybridSigLipDirectGraphKLLoss,
+                    ),
                 ):
-                    pair_ids = batches[0]["pair_ids"]
-                    batch_caption_embeddings = caption_embeddings[pair_ids].to(
-                        device=device, non_blocking=True
-                    )
-                    batch_image_embeddings = image_embeddings[pair_ids].to(
-                        device=device, non_blocking=True
-                    )
+                    if args.sim_graph_regularized_ot and sim_combine_method == "smoothed_identity":
+                        assert args.sim_matrix_temperature is not None
+                        criterion_kwargs["sim_matrix"] = losses.build_smoothed_identity_sim_matrix(
+                            batch_size=images.shape[0],
+                            diag_mass=args.smoothed_identity_diag_mass,
+                            sim_matrix_temperature=args.sim_matrix_temperature,
+                            device=device,
+                        )
+                    elif caption_embeddings is not None and image_embeddings is not None:
+                        pair_ids = batches[0]["pair_ids"]
+                        batch_caption_embeddings = caption_embeddings[pair_ids].to(
+                            device=device, non_blocking=True
+                        )
+                        batch_image_embeddings = image_embeddings[pair_ids].to(
+                            device=device, non_blocking=True
+                        )
 
-                    sim_matrix_text = batch_caption_embeddings @ batch_caption_embeddings.t()
-                    sim_matrix_image = batch_image_embeddings @ batch_image_embeddings.t()
-                    sim_matrix_text2image = batch_caption_embeddings @ batch_image_embeddings.t()
-                    sim_matrix_image2text = batch_image_embeddings @ batch_caption_embeddings.t()
+                        sim_matrix_text = batch_caption_embeddings @ batch_caption_embeddings.t()
+                        sim_matrix_image = batch_image_embeddings @ batch_image_embeddings.t()
+                        sim_matrix_text2image = (
+                            batch_caption_embeddings @ batch_image_embeddings.t()
+                        )
+                        sim_matrix_image2text = (
+                            batch_image_embeddings @ batch_caption_embeddings.t()
+                        )
 
-                    sim_matrix = _combine_sim_matrices(
-                        sim_matrix_text,
-                        sim_matrix_image,
-                        sim_matrix_text2image,
-                        sim_matrix_image2text,
-                    )
+                        sim_matrix = _combine_sim_matrices(
+                            sim_matrix_text,
+                            sim_matrix_image,
+                            sim_matrix_text2image,
+                            sim_matrix_image2text,
+                        )
 
-                    criterion_kwargs["sim_matrix"] = sim_matrix
+                        criterion_kwargs["sim_matrix"] = sim_matrix
 
                 with autocast_context:
                     model_outputs = model(images, text_inputs)
@@ -874,44 +904,53 @@ def train_model(args: argparse.Namespace) -> None:
 
                 all_image_ids = torch.cat([batch["image_ids"] for batch in moved_batches], dim=0)
 
-                if (
-                    isinstance(
-                        criterion,
-                        (
-                            losses.BatchLevelEntropicOTLoss,
-                            losses.DirectGraphKLLoss,
-                            losses.HybridClipTPLoss,
-                            losses.HybridSigLipTPLoss,
-                            losses.HybridClipDirectGraphKLLoss,
-                            losses.HybridSigLipDirectGraphKLLoss,
-                        ),
-                    )
-                    and caption_embeddings is not None
-                    and image_embeddings is not None
+                if isinstance(
+                    criterion,
+                    (
+                        losses.BatchLevelEntropicOTLoss,
+                        losses.DirectGraphKLLoss,
+                        losses.HybridClipTPLoss,
+                        losses.HybridSigLipTPLoss,
+                        losses.HybridClipDirectGraphKLLoss,
+                        losses.HybridSigLipDirectGraphKLLoss,
+                    ),
                 ):
-                    pair_ids = [
-                        pair_id for batch in moved_batches for pair_id in batch["pair_ids"]
-                    ]
-                    batch_caption_embeddings = caption_embeddings[pair_ids].to(
-                        device=device, non_blocking=True
-                    )
-                    batch_image_embeddings = image_embeddings[pair_ids].to(
-                        device=device, non_blocking=True
-                    )
+                    if args.sim_graph_regularized_ot and sim_combine_method == "smoothed_identity":
+                        assert args.sim_matrix_temperature is not None
+                        criterion_kwargs["sim_matrix"] = losses.build_smoothed_identity_sim_matrix(
+                            batch_size=all_image_ids.shape[0],
+                            diag_mass=args.smoothed_identity_diag_mass,
+                            sim_matrix_temperature=args.sim_matrix_temperature,
+                            device=device,
+                        )
+                    elif caption_embeddings is not None and image_embeddings is not None:
+                        pair_ids = [
+                            pair_id for batch in moved_batches for pair_id in batch["pair_ids"]
+                        ]
+                        batch_caption_embeddings = caption_embeddings[pair_ids].to(
+                            device=device, non_blocking=True
+                        )
+                        batch_image_embeddings = image_embeddings[pair_ids].to(
+                            device=device, non_blocking=True
+                        )
 
-                    sim_matrix_text = batch_caption_embeddings @ batch_caption_embeddings.t()
-                    sim_matrix_image = batch_image_embeddings @ batch_image_embeddings.t()
-                    sim_matrix_text2image = batch_caption_embeddings @ batch_image_embeddings.t()
-                    sim_matrix_image2text = batch_image_embeddings @ batch_caption_embeddings.t()
+                        sim_matrix_text = batch_caption_embeddings @ batch_caption_embeddings.t()
+                        sim_matrix_image = batch_image_embeddings @ batch_image_embeddings.t()
+                        sim_matrix_text2image = (
+                            batch_caption_embeddings @ batch_image_embeddings.t()
+                        )
+                        sim_matrix_image2text = (
+                            batch_image_embeddings @ batch_caption_embeddings.t()
+                        )
 
-                    sim_matrix = _combine_sim_matrices(
-                        sim_matrix_text,
-                        sim_matrix_image,
-                        sim_matrix_text2image,
-                        sim_matrix_image2text,
-                    )
+                        sim_matrix = _combine_sim_matrices(
+                            sim_matrix_text,
+                            sim_matrix_image,
+                            sim_matrix_text2image,
+                            sim_matrix_image2text,
+                        )
 
-                    criterion_kwargs["sim_matrix"] = sim_matrix
+                        criterion_kwargs["sim_matrix"] = sim_matrix
 
                 # Step 2: one loss on detached full-batch features → cache ∂L/∂z
                 # (also grads logit_scale / logit_bias; Sinkhorn runs once).

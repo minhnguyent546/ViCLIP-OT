@@ -1,4 +1,5 @@
 import contextlib
+import math
 from typing import Literal
 
 import ot
@@ -6,6 +7,35 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as Fun
 from torch import Tensor
+
+
+def build_smoothed_identity_sim_matrix(
+    batch_size: int,
+    diag_mass: float,
+    sim_matrix_temperature: float,
+    device: torch.device | str | None = None,
+) -> Tensor:
+    """Build a similarity matrix whose row softmax has exact ``diag_mass`` on the diagonal.
+
+    Under ``P_G = softmax((1 / sim_matrix_temperature) * sim_matrix, dim=1)``, every row
+    has ``P_G[i, i] = diag_mass`` and ``P_G[i, j] = (1 - diag_mass) / (batch_size - 1)``
+    for ``j != i``.
+    """
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be >= 1, got {batch_size}.")
+    if not 0.0 < diag_mass < 1.0:
+        raise ValueError(f"diag_mass must be in (0, 1), got {diag_mass}.")
+    if sim_matrix_temperature <= 0.0:
+        raise ValueError(f"sim_matrix_temperature must be positive, got {sim_matrix_temperature}.")
+
+    if batch_size == 1:
+        return torch.zeros((1, 1), device=device, dtype=torch.float32)
+
+    diag_value = sim_matrix_temperature * math.log(
+        (diag_mass * (batch_size - 1)) / (1.0 - diag_mass)
+    )
+
+    return torch.eye(batch_size, device=device, dtype=torch.float32) * diag_value
 
 
 def generalized_kl_div(
@@ -254,7 +284,9 @@ class DirectGraphKLLoss(nn.Module):
     Let ``student_logits = logit_scale * (U @ V.T)``,
     ``Q_i2t = softmax(student_logits, dim=1)``,
     ``Q_t2i = softmax(student_logits.T, dim=1)``, and
-    ``P_G = softmax(logit_scale * sim_matrix, dim=1)``. The loss is:
+    ``P_G = softmax(graph_scale * sim_matrix, dim=1)`` where ``graph_scale`` is
+    ``1 / sim_matrix_temperature`` when provided, or ``logit_scale.detach()`` otherwise.
+    The loss is:
 
     - ``student_to_graph``: ``0.5 * [KL(Q_i2t || P_G) + KL(Q_t2i || P_G)]``
     - ``graph_to_student``: ``0.5 * [KL(P_G || Q_i2t) + KL(P_G || Q_t2i)]``
@@ -269,6 +301,7 @@ class DirectGraphKLLoss(nn.Module):
     def __init__(
         self,
         direction: Literal["student_to_graph", "graph_to_student"] = "graph_to_student",
+        sim_matrix_temperature: float | None = None,
     ) -> None:
         super().__init__()
         if direction not in ("student_to_graph", "graph_to_student"):
@@ -277,6 +310,13 @@ class DirectGraphKLLoss(nn.Module):
                 "['student_to_graph', 'graph_to_student']."
             )
         self.direction = direction
+        self.sim_matrix_scale_factor: float | None = None
+        if sim_matrix_temperature is not None:
+            if sim_matrix_temperature <= 0:
+                raise ValueError(
+                    f"sim_matrix_temperature must be positive, got {sim_matrix_temperature}."
+                )
+            self.sim_matrix_scale_factor = 1.0 / sim_matrix_temperature
 
     def get_logits(
         self,
@@ -325,7 +365,14 @@ class DirectGraphKLLoss(nn.Module):
         )
         student_log_probs_i2t = student_logits.log_softmax(dim=1)
         student_log_probs_t2i = student_logits.T.log_softmax(dim=1)
-        graph_log_probs = (logit_scale.float() * sim_matrix.float()).log_softmax(dim=1)
+        if self.sim_matrix_scale_factor is not None:
+            graph_log_probs = (self.sim_matrix_scale_factor * sim_matrix.float()).log_softmax(
+                dim=1
+            )
+        else:
+            graph_log_probs = (logit_scale.detach().float() * sim_matrix.float()).log_softmax(
+                dim=1
+            )
 
         if self.direction == "student_to_graph":
             # With log_target=True, F.kl_div(input=log P_G, target=log Q)
@@ -763,13 +810,17 @@ class HybridClipDirectGraphKLLoss(nn.Module):
         direct_graph_kl_loss_direction: Literal[
             "student_to_graph", "graph_to_student"
         ] = "graph_to_student",
+        sim_matrix_temperature: float | None = None,
     ) -> None:
         super().__init__()
 
         self.clip_loss_lambda = clip_loss_lambda
 
         self.clip_loss = ClipLoss()
-        self.direct_graph_kl_loss = DirectGraphKLLoss(direction=direct_graph_kl_loss_direction)
+        self.direct_graph_kl_loss = DirectGraphKLLoss(
+            direction=direct_graph_kl_loss_direction,
+            sim_matrix_temperature=sim_matrix_temperature,
+        )
 
     def forward(
         self,
@@ -824,13 +875,17 @@ class HybridSigLipDirectGraphKLLoss(nn.Module):
         direct_graph_kl_loss_direction: Literal[
             "student_to_graph", "graph_to_student"
         ] = "graph_to_student",
+        sim_matrix_temperature: float | None = None,
     ) -> None:
         super().__init__()
 
         self.sig_lip_loss_lambda = sig_lip_loss_lambda
 
         self.sig_lip_loss = SigLipLoss()
-        self.direct_graph_kl_loss = DirectGraphKLLoss(direction=direct_graph_kl_loss_direction)
+        self.direct_graph_kl_loss = DirectGraphKLLoss(
+            direction=direct_graph_kl_loss_direction,
+            sim_matrix_temperature=sim_matrix_temperature,
+        )
 
     def forward(
         self,

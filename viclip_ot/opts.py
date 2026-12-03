@@ -163,7 +163,7 @@ def _add_training_opts(parser: argparse.ArgumentParser) -> None:
     group.add_argument(
         "--sim_matrix_temperature",
         type=_float_or_none,
-        help="Temperature for scaling the similarity matrix when computing OT losses. Use `--sim_matrix_temperature none` for no scaling.",
+        help="Temperature for scaling the similarity matrix when computing OT and direct graph KL losses. Use `--sim_matrix_temperature none` for student logit_scale fallback.",
         default=None,
     )
     group.add_argument(
@@ -212,8 +212,15 @@ def _add_training_opts(parser: argparse.ArgumentParser) -> None:
             "cross_modality",
             "cross_modality3",
             "cross_only",
+            "smoothed_identity",
         ],
         default="cross_modality",
+    )
+    group.add_argument(
+        "--smoothed_identity_diag_mass",
+        type=float,
+        help="Target diagonal probability mass in (0, 1) when --sim_combine_method is smoothed_identity",
+        default=0.292,
     )
     group.add_argument(
         "--sim_power_mean_exponent",
