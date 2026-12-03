@@ -50,6 +50,9 @@ Experiment 01 decouples the prior temperature via `--sim_matrix_temperature 0.1`
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Hist. SigLIP-only (`sjcz4mbg`) | — | `48.37` | `67.43` | `46.12` | — | `79.36` | — | `64.46` | — | `92.89` | — | — | — | `53.69` | — |
 | Hist. `ViSigLIP-OT` `2B` shared scale (`99lyd4nw`) | — | `48.39` | `66.63` | `46.81` | — | `79.27` | — | `64.06` | — | `92.84` | — | — | — | `48.90` | `1.77` |
+| Matched SigLIP-only `s42` (`a7vy2vsb`) | 15 | `48.81` | `66.98` | `46.21` | `71.20` | `79.58` | `20.51` | `64.36` | `87.29` | `92.94` | `5.20` | `0.1526` | `1.0115` | `53.68` | — |
+| Matched SigLIP-only `s43` (`kz1kxgy0`) | 14 | `48.84` | `68.77` | `46.50` | `70.99` | `79.11` | `20.56` | `65.47` | `87.24` | `93.24` | `5.06` | `0.1516` | `1.0105` | `53.70` | — |
+| Matched SigLIP-only 2-seed mean (`s42`, `s43`) | — | `48.83` | `67.88` | `46.36` | `71.10` | `79.35` | `20.54` | `64.92` | `87.27` | `93.09` | `5.13` | `0.1521` | `1.0110` | `53.69` | — |
 | Exp 01 `8B` `tG=0.1` `s42` (`vhitezqe`) | 15 | `49.00` | `68.47` | `46.49` | `71.07` | `79.35` | `20.66` | `65.77` | `86.89` | `92.89` | `5.10` | `0.1494` | `1.0334` | `54.52` | `0.43` |
 | Exp 01 `8B` `tG=0.1` `s43` (`u6v7ssq4`) | 14 | `49.46` | `68.87` | `46.77` | `71.35` | `79.34` | `20.74` | `65.92` | `88.09` | `93.74` | `4.91` | `0.1486` | `1.0322` | `54.53` | `0.40` |
 | Exp 01 2-seed mean (`s42`, `s43`) | — | `49.23` | `68.67` | `46.63` | `71.21` | `79.35` | `20.70` | `65.84` | `87.49` | `93.32` | `5.01` | `0.1490` | `1.0328` | `54.52` | `0.41` |
@@ -58,6 +61,9 @@ Experiment 01 decouples the prior temperature via `--sim_matrix_temperature 0.1`
 
 | Variant (W&B ID) | Ep | t2i R@1 | t2i R@5 | t2i R@10 | t2i MeanR | i2t R@1 | i2t R@5 | i2t R@10 | i2t MeanR | Align | Gap |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Matched SigLIP-only `s42` (`a7vy2vsb`) | 15 | `65.88` | `88.79` | `94.01` | `3.97` | `72.47` | `91.56` | `95.78` | `2.94` | `0.2076` | `0.9828` |
+| Matched SigLIP-only `s43` (`kz1kxgy0`) | 14 | `65.67` | `88.61` | `93.96` | `4.09` | `72.11` | `91.39` | `95.69` | `2.98` | `0.2060` | `0.9822` |
+| Matched SigLIP-only 2-seed mean (`s42`, `s43`) | — | `65.78` | `88.70` | `93.99` | `4.03` | `72.29` | `91.48` | `95.74` | `2.96` | `0.2068` | `0.9825` |
 | Exp 01 `8B` `tG=0.1` `s42` (`vhitezqe`) | 15 | `65.84` | `88.57` | `94.07` | `4.00` | `72.69` | `91.53` | `95.92` | `2.86` | `0.2040` | `0.9942` |
 | Exp 01 `8B` `tG=0.1` `s43` (`u6v7ssq4`) | 14 | `65.69` | `88.45` | `93.73` | `4.17` | `72.00` | `91.39` | `95.81` | `2.90` | `0.2024` | `0.9933` |
 | Exp 01 2-seed mean (`s42`, `s43`) | — | `65.76` | `88.51` | `93.90` | `4.09` | `72.35` | `91.46` | `95.86` | `2.88` | `0.2032` | `0.9938` |
@@ -66,4 +72,4 @@ Experiment 01 decouples the prior temperature via `--sim_matrix_temperature 0.1`
 
 - **Shared-scale collapse fix confirmed.** Decoupling `tG = 0.1` drops `ot_loss` from `3.59` to `0.35` on `mSigLIP` and from `1.77` to `0.41` on `jina-clip-v2`. On `mSigLIP`, this eliminates the `-2.24` Test t2i regression (`40.76 -> 43.62`, `+2.86` points). Against the matched 2-seed `mSigLIP` SigLIP-only mean (`43.48 / 62.49` Test, `64.32 / 71.14` `Crossmodal-3600`), Exp 01 improves Val (`+0.57 / +0.68`) and cuts modality gap (`1.070 -> 1.013` on `UIT-OpenViIC`, `1.046 -> 0.962` on `Crossmodal-3600`), while Test retrieval stays nearly tied (`+0.14` t2i / `-0.23` i2t) and `Crossmodal-3600` is slightly lower (`-0.54` t2i / `-0.79` i2t).
 - **Overfitting sensitivity in checkpoint selection.** On `mSigLIP`, `val/t2i_R@1` is nearly flat between epochs 7 and 15 (`45.17` to `45.43`). Selecting epoch 7 (`s43`) produces `64.64 / 71.03` on `Crossmodal-3600`, whereas selecting epoch 15 (`s42`) drops OOD performance to `62.91 / 69.67` due to extended passes over the 9k training set (~75 image passes under `train_caption_to_use=all`).
-- **Remaining control gap.** For `jina-clip-v2`, the 2-seed mean (`46.63 / 65.84`) improves over historical SigLIP-only (`+0.51` t2i / `+1.38` i2t) and achieves `65.76 / 72.35` zero-shot on `Crossmodal-3600`, but matched GH200 `jina-clip-v2` SigLIP-only baselines (`s42`, `s43`) are still needed to separate true `SIGROT` gain from pipeline variance.
+- **Matched 2-seed `jina-clip-v2` control complete.** Against the matched 2-seed `jina-clip-v2` SigLIP-only mean (`46.36 / 64.92` Test, `65.78 / 72.29` `Crossmodal-3600`), Exp 01 `8B` (`46.63 / 65.84` Test, `65.76 / 72.35` `Crossmodal-3600`) delivers a consistent in-domain lift on both seeds (`+0.27` t2i / `+0.92` i2t on Test; `+0.40 / +0.79` on Val) with zero OOD degradation (`-0.02` t2i / `+0.06` i2t on `Crossmodal-3600`), despite `jina-clip-v2` already sitting above the `8B` teacher's zero-shot `UIT-OpenViIC` ceiling (`43.88 / 60.17`).
